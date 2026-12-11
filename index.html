@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bingo e Sorteios – Oscar 2026</title>
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --wine: #7d0c14;
+      --wine-dark: #3a0306;
+      --gold: #d4a13a;
+      --gold-light: #f6d98a;
+      --cream: #fbf3e4;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: "Nunito", system-ui, sans-serif;
+      color: var(--cream);
+      background:
+        radial-gradient(ellipse at 50% 0%, #8e1a14 0%, #4d0607 45%, #1a0102 100%) fixed;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    button { font: inherit; cursor: pointer; }
+
+    /* ---------- topo ---------- */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 24px;
+      border-bottom: 1px solid rgba(212,161,58,.25);
+    }
+    .brand {
+      font-family: "Cinzel", serif;
+      font-weight: 700;
+      font-size: 1.3rem;
+      letter-spacing: .08em;
+      color: var(--gold-light);
+      white-space: nowrap;
+    }
+    .tabs { display: flex; gap: 6px; background: rgba(0,0,0,.3); padding: 5px; border-radius: 999px; }
+    .tab {
+      border: 0;
+      background: transparent;
+      color: var(--cream);
+      padding: 9px 22px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: .03em;
+    }
+    .tab[aria-selected="true"] { background: linear-gradient(180deg, var(--gold-light), var(--gold)); color: var(--wine-dark); }
+    .icon-btn {
+      border: 1px solid rgba(212,161,58,.4);
+      background: transparent;
+      color: var(--gold-light);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: .9rem;
+      white-space: nowrap;
+    }
+    .icon-btn:hover { background: rgba(212,161,58,.12); }
+
+    main { flex: 1; padding: 24px; width: 100%; max-width: 1400px; margin: 0 auto; }
+    .panel[hidden] { display: none; }
+
+    .btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 16px 40px;
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: .04em;
+      color: var(--wine-dark);
+      background: linear-gradient(180deg, var(--gold-light), var(--gold));
+      box-shadow: 0 6px 24px rgba(212,161,58,.35);
+      transition: transform .1s, filter .15s;
+    }
+    .btn:hover { filter: brightness(1.07); }
+    .btn:active { transform: scale(.97); }
+    .btn:disabled { filter: grayscale(.7) brightness(.7); cursor: not-allowed; box-shadow: none; }
+    .btn-ghost {
+      border: 1px solid rgba(251,243,228,.3);
+      background: transparent;
+      color: var(--cream);
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-weight: 700;
+      font-size: .95rem;
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,.06); }
+
+    .section-title {
+      font-family: "Cinzel", serif;
+      color: var(--gold-light);
+      font-size: 1rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    /* ---------- BINGO ---------- */
+    .bingo { display: grid; grid-template-columns: minmax(300px, 380px) 1fr; gap: 32px; align-items: start; }
+    .bingo-side { display: flex; flex-direction: column; align-items: center; gap: 22px; text-align: center; }
+    .ball {
+      width: 280px; height: 280px;
+      border-radius: 50%;
+      display: grid; place-items: center;
+      background: radial-gradient(circle at 35% 30%, #fff8dc 0%, var(--gold-light) 25%, var(--gold) 60%, #8a5a12 100%);
+      box-shadow: 0 20px 60px rgba(0,0,0,.5), inset 0 -12px 30px rgba(0,0,0,.25);
+      color: var(--wine-dark);
+      font-family: "Cinzel", serif;
+      font-weight: 900;
+      font-size: 9rem;
+      line-height: 1;
+    }
+    .ball.empty { font-size: 2rem; font-family: "Nunito", sans-serif; font-weight: 800; opacity: .9; }
+    .ball.pop { animation: pop .5s cubic-bezier(.2,1.6,.4,1); }
+    .ball.rolling { animation: wobble .12s infinite alternate; }
+    @keyframes pop { from { transform: scale(.4); } to { transform: scale(1); } }
+    @keyframes wobble { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+    .counter { font-size: 1.1rem; opacity: .85; }
+    .counter b { color: var(--gold-light); font-size: 1.4rem; }
+    .history { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; min-height: 54px; }
+    .history span {
+      width: 54px; height: 54px; border-radius: 50%;
+      display: grid; place-items: center;
+      font-weight: 800; font-size: 1.3rem;
+      border: 2px solid var(--gold);
+      color: var(--gold-light);
+    }
+    .history span:first-child { background: rgba(212,161,58,.2); }
+    .side-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 8px;
+    }
+    .cell {
+      aspect-ratio: 1.25;
+      display: grid; place-items: center;
+      border-radius: 10px;
+      background: rgba(0,0,0,.28);
+      border: 1px solid rgba(251,243,228,.08);
+      color: rgba(251,243,228,.35);
+      font-weight: 800;
+      font-size: clamp(1rem, 2vw, 1.7rem);
+      transition: background .3s, color .3s;
+    }
+    .cell.on {
+      background: linear-gradient(180deg, var(--gold-light), var(--gold));
+      color: var(--wine-dark);
+      border-color: transparent;
+    }
+    .cell.last { outline: 3px solid #fff; outline-offset: 2px; animation: pulse 1.2s ease-in-out infinite; }
+    @keyframes pulse { 50% { outline-color: rgba(255,255,255,.2); } }
+
+    /* ---------- SORTEIO ---------- */
+    .raffle { display: grid; grid-template-columns: 1fr minmax(280px, 380px); gap: 32px; align-items: start; }
+    .stage {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 28px;
+      min-height: 60vh;
+      text-align: center;
+      border-radius: 24px;
+      background: radial-gradient(ellipse at 50% 30%, rgba(246,217,138,.18), transparent 70%);
+      border: 1px solid rgba(212,161,58,.25);
+      padding: 32px 24px;
+    }
+    .stage-label { font-family: "Cinzel", serif; letter-spacing: .2em; color: var(--gold); font-size: 1.1rem; text-transform: uppercase; }
+    .winner {
+      font-family: "Cinzel", serif;
+      font-weight: 900;
+      font-size: clamp(2.2rem, 5.5vw, 5rem);
+      line-height: 1.1;
+      color: var(--gold-light);
+      text-shadow: 0 4px 30px rgba(212,161,58,.45);
+      min-height: 2.4em;
+      display: flex; align-items: center; justify-content: center;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+    .winner.spinning { color: var(--cream); opacity: .75; text-shadow: none; }
+    .winner.reveal { animation: pop .6s cubic-bezier(.2,1.6,.4,1); }
+    .winner.idle { font-size: clamp(1.4rem, 3vw, 2.2rem); color: var(--cream); opacity: .6; text-shadow: none; font-family: "Nunito", sans-serif; font-weight: 700; }
+    .remaining { opacity: .85; }
+    .remaining b { color: var(--gold-light); }
+
+    .card {
+      background: rgba(0,0,0,.28);
+      border: 1px solid rgba(212,161,58,.2);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .winners { list-style: none; counter-reset: w; display: flex; flex-direction: column; gap: 8px; max-height: 46vh; overflow-y: auto; }
+    .winners li {
+      counter-increment: w;
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(255,255,255,.04);
+      font-weight: 700;
+    }
+    .winners li::before {
+      content: counter(w) "º";
+      min-width: 36px;
+      color: var(--gold);
+      font-family: "Cinzel", serif;
+      font-weight: 700;
+    }
+    .winners .empty-msg { opacity: .6; font-weight: 600; background: none; padding: 0; }
+    .winners .empty-msg::before { content: none; }
+    .card + .card { margin-top: 16px; }
+    details summary { cursor: pointer; font-weight: 700; color: var(--gold-light); }
+    details p { font-size: .9rem; opacity: .8; margin: 10px 0 8px; }
+    textarea {
+      width: 100%;
+      min-height: 220px;
+      border-radius: 10px;
+      border: 1px solid rgba(251,243,228,.2);
+      background: rgba(0,0,0,.35);
+      color: var(--cream);
+      font: inherit;
+      font-size: .9rem;
+      padding: 10px;
+      resize: vertical;
+    }
+    .row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+
+    .hint { text-align: center; font-size: .85rem; opacity: .5; padding: 10px; }
+    kbd { border: 1px solid rgba(251,243,228,.4); border-radius: 4px; padding: 0 5px; font-family: inherit; }
+
+    canvas#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+
+    @media (max-width: 900px) {
+      .bingo, .raffle { grid-template-columns: 1fr; }
+      .ball { width: 200px; height: 200px; font-size: 6rem; }
+      header { flex-wrap: wrap; justify-content: center; }
+      .board { gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">✦ OSCAR 2026</div>
+    <nav class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-panel="bingo">Bingo</button>
+      <button class="tab" role="tab" aria-selected="false" data-panel="sorteio">Sorteio</button>
+    </nav>
+    <button class="icon-btn" id="fullscreen">⛶ Tela cheia</button>
+  </header>
+
+  <main>
+    <!-- ===================== BINGO ===================== -->
+    <section class="panel" id="panel-bingo">
+      <div class="bingo">
+        <div class="bingo-side">
+          <div class="ball empty" id="ball">Bingo!</div>
+          <button class="btn" id="drawNumber">Sortear número</button>
+          <div class="counter"><b id="drawnCount">0</b> de 100 números sorteados</div>
+          <div>
+            <div class="section-title">Últimos números</div>
+            <div class="history" id="history"></div>
+          </div>
+          <div class="side-actions">
+            <button class="btn-ghost" id="undoNumber">↶ Desfazer último</button>
+            <button class="btn-ghost" id="resetBingo">↻ Nova rodada</button>
+          </div>
+        </div>
+        <div>
+          <div class="section-title">Números sorteados</div>
+          <div class="board" id="board"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== SORTEIO ===================== -->
+    <section class="panel" id="panel-sorteio" hidden>
+      <div class="raffle">
+        <div class="stage">
+          <div class="stage-label">E o prêmio vai para…</div>
+          <div class="winner idle" id="winner">Clique em sortear</div>
+          <button class="btn" id="drawName">Sortear nome</button>
+          <div class="remaining"><b id="remainingCount">0</b> participantes ainda concorrendo</div>
+        </div>
+        <aside>
+          <div class="card">
+            <div class="section-title">Já sorteados</div>
+            <ol class="winners" id="winners"></ol>
+            <div class="row">
+              <button class="btn-ghost" id="resetRaffle">↻ Resetar sorteios</button>
+            </div>
+          </div>
+          <div class="card">
+            <details>
+              <summary>Participantes (<span id="participantCount">0</span>)</summary>
+              <p>Quem confirmou presença ("Sim") no formulário. Um nome por linha: pode adicionar ou remover e clicar em salvar.</p>
+              <textarea id="namesInput" spellcheck="false"></textarea>
+              <div class="row">
+                <button class="btn-ghost" id="saveNames">Salvar lista</button>
+                <button class="btn-ghost" id="restoreNames">Voltar à lista original</button>
+              </div>
+            </details>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <div class="hint">Atalho: <kbd>Espaço</kbd> sorteia na aba aberta</div>
+  <canvas id="confetti"></canvas>
+
+  <script>
+    // Confirmados ("Sim") no formulário — planilha Respostas, sem duplicatas
+    const DEFAULT_NAMES = ["Adriana Ferreira da Silva", "Adriana Gonçalves Magno", "Alice Mariana da Silva Araújo", "Amanda Oliveira", "Ana Borges Pinheiro da Silva", "Ana Clécia Alexandre Paulino", "Ana Paula Braz da Silva", "Ana Paula Patrícia Larentina de Lima", "Andrea Pereira de Araujo Gama", "Andréa Souza de Lemos", "Angélica Paraíso de Barros Melo", "Antonio Junior", "Augusto Nunes da Silva", "Barbara Dias", "Carla Viviana Maximino da Silva Baraldi", "Carolina Bastos Santos", "Célia Santos do Nascimento", "Claudia Cristiane Gouveia de Oliveira", "Claudia Micheli Feitosa Vasconcelos", "Daniele da Silva Correia", "Dayane Nunes Cavalcanti", "Debora", "Diego Portela Bento", "Diogenes Telles Vercosa Barros", "Ed Paschoal Carzazzoni Filho", "Eduarda Jatobá", "Efigênia Maria de Lira Nascimento Rocha", "Emerson Max de Araujo Guedes", "Everton Henrique Souza da Silva", "Filipe Alberto dos Santos", "Flávia Esperidião Lima", "Gabriella Santana de Sá", "Gersivane Fernandes Ramos", "Giovana Gabriella Ferreira Dias", "Hugo Henrique Tavares Silva", "Hugo Roberto do Nascimento", "João Henrique Gomes Medeiros Fernandes da Costa", "Joelma Farias Costa", "Josivania Rodrigues de Oliveira", "Juliana Teixeira Ribeiro Coelho", "Júlio Cesar Vicente da Silva", "Karen Beatriz Rodrigues de Oliveira", "Larissa Laramy Pacheco Saburido", "Larissa Vitória Ferreira da Silva", "Lorena Maria dos Santos", "Lucas de Queiroz Costa Carmin", "Lucas Thyego Rodrigues de Queiroz", "Luciana Alves de Oliveira", "Maria da Soledade Bezerra da Silva", "Maria Eduarda da Silva Ferreira", "Maria Helena Brandão do Nascimento", "Marilia Gabriela Mendes Santos", "Marina Gabriela Silva dos Santos", "Missula Carla", "Natalia Cordeiro", "Nataly Diniz de Lima Santos", "Pâmela Maria de Carvalho Camelo", "Paula Alessandra Gonçalves de Oliveira", "Paulo Alberto Lima de Albuquerque", "Perpétua Santiago", "Raissa Roberta de Souza Santos", "Regina Celi da Cunha Lira de Araujo", "Renata Kelly Silva Lima Brandão", "Renê Santiago", "Rodrigo", "Ronald Ricardus", "Rozilene Alaide da Silva", "Sandro José da Silva", "Sonia Maria da Silva", "Suzana Muniz", "Tarciana", "Tayanny Eloyse Guedes dos Santos", "Thais do Nascimento", "Vaneide Ramos Florentino", "Vitória Cardoso da Silva", "Weydson Ricardo Barros de Souza"];
+
+    // ---------- estado salvo no navegador (sobrevive a recarregar a página) ----------
+    const KEY = "oscar2026-sorteio";
+    const state = Object.assign(
+      { tab: "bingo", drawn: [], names: null, winners: [] },
+      JSON.parse(localStorage.getItem(KEY) || "{}")
+    );
+    const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+    const names = () => state.names || DEFAULT_NAMES;
+    const rand = (n) => {
+      const a = new Uint32Array(1);
+      crypto.getRandomValues(a);
+      return a[0] % n;
+    };
+    const $ = (id) => document.getElementById(id);
+    let busy = false;
+
+    // ---------- abas ----------
+    function showTab(tab) {
+      state.tab = tab; save();
+      document.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", b.dataset.panel === tab));
+      $("panel-bingo").hidden = tab !== "bingo";
+      $("panel-sorteio").hidden = tab !== "sorteio";
+    }
+    document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.panel)));
+
+    // ---------- BINGO ----------
+    const board = $("board");
+    for (let i = 1; i <= 100; i++) {
+      const c = document.createElement("div");
+      c.className = "cell"; c.id = "n" + i; c.textContent = i;
+      board.appendChild(c);
+    }
+
+    function renderBingo() {
+      const last = state.drawn[state.drawn.length - 1];
+      for (let i = 1; i <= 100; i++) {
+        const c = $("n" + i);
+        c.classList.toggle("on", state.drawn.includes(i));
+        c.classList.toggle("last", i === last);
+      }
+      const ball = $("ball");
+      ball.textContent = last ?? "Bingo!";
+      ball.classList.toggle("empty", !last);
+      $("drawnCount").textContent = state.drawn.length;
+      $("history").innerHTML = state.drawn.slice(-6).reverse().map((n) => `<span>${n}</span>`).join("");
+      $("drawNumber").disabled = state.drawn.length >= 100;
+      $("undoNumber").disabled = !state.drawn.length;
+    }
+
+    function drawNumber() {
+      if (busy) return;
+      const pool = [];
+      for (let i = 1; i <= 100; i++) if (!state.drawn.includes(i)) pool.push(i);
+      if (!pool.length) return;
+      busy = true;
+      const ball = $("ball");
+      ball.classList.remove("empty", "pop");
+      ball.classList.add("rolling");
+      const t = setInterval(() => { ball.textContent = 1 + rand(100); }, 60);
+      setTimeout(() => {
+        clearInterval(t);
+        const n = pool[rand(pool.length)];
+        state.drawn.push(n); save();
+        ball.classList.remove("rolling");
+        void ball.offsetWidth;
+        ball.classList.add("pop");
+        renderBingo();
+        busy = false;
+      }, 1200);
+    }
+
+    $("drawNumber").addEventListener("click", drawNumber);
+    $("undoNumber").addEventListener("click", () => {
+      if (busy || !state.drawn.length) return;
+      if (!confirm(`Desfazer o número ${state.drawn[state.drawn.length - 1]}?`)) return;
+      state.drawn.pop(); save(); renderBingo();
+    });
+    $("resetBingo").addEventListener("click", () => {
+      if (busy) return;
+      if (!confirm("Começar uma nova rodada de bingo? Todos os números serão limpos.")) return;
+      state.drawn = []; save(); renderBingo();
+    });
+
+    // ---------- SORTEIO ----------
+    const remaining = () => names().filter((n) => !state.winners.includes(n));
+
+    function renderRaffle() {
+      const left = remaining();
+      $("remainingCount").textContent = left.length;
+      $("participantCount").textContent = names().length;
+      $("drawName").disabled = !left.length;
+      const w = $("winners");
+      w.innerHTML = state.winners.length
+        ? state.winners.map((n) => `<li></li>`).join("")
+        : `<li class="empty-msg">Ninguém sorteado ainda.</li>`;
+      if (state.winners.length) [...w.children].forEach((li, i) => (li.textContent = state.winners[i]));
+      w.scrollTop = w.scrollHeight;
+    }
+
+    function drawName() {
+      if (busy) return;
+      const left = remaining();
+      if (!left.length) return;
+      busy = true;
+      const el = $("winner");
+      el.classList.remove("idle", "reveal");
+      el.classList.add("spinning");
+      const all = names();
+      let delay = 50, elapsed = 0;
+      const chosen = left[rand(left.length)];
+      (function tick() {
+        el.textContent = all[rand(all.length)];
+        elapsed += delay;
+        if (elapsed < 3000) {
+          delay = Math.min(delay * 1.07, 280);   // desacelera aos poucos
+          setTimeout(tick, delay);
+        } else {
+          el.textContent = chosen;
+          el.classList.remove("spinning");
+          void el.offsetWidth;
+          el.classList.add("reveal");
+          state.winners.push(chosen); save();
+          renderRaffle();
+          confetti();
+          busy = false;
+        }
+      })();
+    }
+
+    $("drawName").addEventListener("click", drawName);
+    $("resetRaffle").addEventListener("click", () => {
+      if (busy) return;
+      if (!confirm("Resetar todos os sorteios? Todos os nomes voltam a concorrer.")) return;
+      state.winners = []; save();
+      const el = $("winner");
+      el.className = "winner idle"; el.textContent = "Clique em sortear";
+      renderRaffle();
+    });
+
+    // lista de participantes editável
+    const fillNames = () => ($("namesInput").value = names().join("\n"));
+    $("saveNames").addEventListener("click", () => {
+      const list = [...new Set($("namesInput").value.split("\n").map((s) => s.trim()).filter(Boolean))];
+      if (!list.length) return alert("A lista não pode ficar vazia.");
+      state.names = list; save(); fillNames(); renderRaffle();
+    });
+    $("restoreNames").addEventListener("click", () => {
+      if (!confirm("Voltar à lista original do formulário?")) return;
+      state.names = null; save(); fillNames(); renderRaffle();
+    });
+
+    // ---------- confete ----------
+    const cv = $("confetti"), ctx = cv.getContext("2d");
+    function confetti() {
+      cv.width = innerWidth; cv.height = innerHeight;
+      const colors = ["#f6d98a", "#d4a13a", "#fff1b8", "#c51d26", "#ffffff"];
+      const parts = Array.from({ length: 180 }, () => ({
+        x: cv.width / 2 + (Math.random() - .5) * cv.width * .4,
+        y: cv.height * .45,
+        vx: (Math.random() - .5) * 18,
+        vy: -Math.random() * 18 - 6,
+        s: 6 + Math.random() * 8,
+        r: Math.random() * 6,
+        vr: (Math.random() - .5) * .4,
+        c: colors[(Math.random() * colors.length) | 0],
+      }));
+      let frames = 0;
+      (function frame() {
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        parts.forEach((p) => {
+          p.vy += .45; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+          ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+          ctx.restore();
+        });
+        if (++frames < 200) requestAnimationFrame(frame);
+        else ctx.clearRect(0, 0, cv.width, cv.height);
+      })();
+    }
+
+    // ---------- tela cheia e atalho ----------
+    $("fullscreen").addEventListener("click", () => {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen?.();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.code !== "Space" || e.target.tagName === "TEXTAREA") return;
+      e.preventDefault();
+      if (state.tab === "bingo") drawNumber(); else drawName();
+    });
+
+    // ---------- início ----------
+    fillNames();
+    renderBingo();
+    renderRaffle();
+    if (state.winners.length) {
+      const el = $("winner");
+      el.className = "winner"; el.textContent = state.winners[state.winners.length - 1];
+    }
+    showTab(state.tab);
+  </script>
+</body>
+</html>
