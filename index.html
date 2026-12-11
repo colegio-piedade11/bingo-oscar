@@ -258,7 +258,10 @@
       <button class="tab" role="tab" aria-selected="true" data-panel="bingo">Bingo</button>
       <button class="tab" role="tab" aria-selected="false" data-panel="sorteio">Sorteio</button>
     </nav>
-    <button class="icon-btn" id="fullscreen">⛶ Tela cheia</button>
+    <div style="display:flex; gap:8px">
+      <button class="icon-btn" id="soundToggle">🔊 Som ligado</button>
+      <button class="icon-btn" id="fullscreen">⛶ Tela cheia</button>
+    </div>
   </header>
 
   <main>
@@ -341,6 +344,58 @@
     const $ = (id) => document.getElementById(id);
     let busy = false;
 
+    // ---------- sons (gerados pelo navegador, sem arquivos) ----------
+    let actx = null;
+    const audio = () => {
+      if (state.muted) return null;
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === "suspended") actx.resume();
+      return actx;
+    };
+    function tone(freq, start, dur, { type = "sine", vol = .3, attack = .005 } = {}) {
+      const a = audio(); if (!a) return;
+      const t = a.currentTime + start;
+      const o = a.createOscillator(), g = a.createGain();
+      o.type = type; o.frequency.value = freq;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(vol, t + attack);
+      g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(g).connect(a.destination);
+      o.start(t); o.stop(t + dur + .05);
+    }
+    function noise(start, dur, vol = .25, freq = 6000) {
+      const a = audio(); if (!a) return;
+      const t = a.currentTime + start;
+      const buf = a.createBuffer(1, a.sampleRate * dur, a.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+      src.buffer = buf; f.type = "highpass"; f.frequency.value = freq;
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      src.connect(f).connect(g).connect(a.destination);
+      src.start(t);
+    }
+    const sfx = {
+      // "tic" de roleta a cada troca de nome/número
+      tick: () => { tone(1400, 0, .04, { type: "square", vol: .08 }); tone(700, 0, .03, { type: "triangle", vol: .1 }); },
+      // bola do bingo: sino
+      ding: () => {
+        [[880, .35], [1760, .15], [2640, .07]].forEach(([f, v]) => tone(f, 0, 1.4, { vol: v }));
+        tone(1320, .12, 1.2, { vol: .2 });
+      },
+      // vencedor do sorteio: fanfarra + prato
+      fanfare: () => {
+        const brass = { type: "sawtooth", vol: .09, attack: .02 };
+        [[523, 0], [659, .14], [784, .28]].forEach(([f, s]) => tone(f, s, .22, brass));
+        [523, 659, 784, 1047].forEach((f) => { tone(f, .44, 1.6, brass); tone(f / 2, .44, 1.6, { type: "triangle", vol: .08 }); });
+        noise(.44, 1.4, .18);
+      },
+    };
+    function renderSound() { $("soundToggle").textContent = state.muted ? "🔇 Som desligado" : "🔊 Som ligado"; }
+    $("soundToggle").addEventListener("click", () => { state.muted = !state.muted; save(); renderSound(); });
+    renderSound();
+
     // ---------- abas ----------
     function showTab(tab) {
       state.tab = tab; save();
@@ -383,7 +438,7 @@
       const ball = $("ball");
       ball.classList.remove("empty", "pop");
       ball.classList.add("rolling");
-      const t = setInterval(() => { ball.textContent = 1 + rand(100); }, 60);
+      const t = setInterval(() => { ball.textContent = 1 + rand(100); sfx.tick(); }, 80);
       setTimeout(() => {
         clearInterval(t);
         const n = pool[rand(pool.length)];
@@ -391,6 +446,7 @@
         ball.classList.remove("rolling");
         void ball.offsetWidth;
         ball.classList.add("pop");
+        sfx.ding();
         renderBingo();
         busy = false;
       }, 1200);
@@ -437,6 +493,7 @@
       const chosen = left[rand(left.length)];
       (function tick() {
         el.textContent = all[rand(all.length)];
+        sfx.tick();
         elapsed += delay;
         if (elapsed < 3000) {
           delay = Math.min(delay * 1.07, 280);   // desacelera aos poucos
@@ -448,6 +505,7 @@
           el.classList.add("reveal");
           state.winners.push(chosen); save();
           renderRaffle();
+          sfx.fanfare();
           confetti();
           busy = false;
         }
